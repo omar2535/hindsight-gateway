@@ -2,7 +2,7 @@
 
 Per-bank API keys for [Hindsight](https://github.com/vectorize-io/hindsight), with a small web UI to manage them.
 
-Hindsight's API has no authentication of its own: anything that can reach it can read or change any memory bank. This gateway sits in front of it. Each API key opens exactly one bank, and everything else is refused: other banks, deleting a whole bank, aliases, clones, transfers between banks, webhooks and bank config changes. The global reads a dashboard needs are scoped to the key's bank: the bank list shows only that bank, a chunk lookup answers only for its chunks, and an export download only for its archives. Endpoints Hindsight adds later stay blocked until the gateway allows them.
+Hindsight's API has no authentication of its own: anything that can reach it can read or change any memory bank. This gateway sits in front of it. Each API key opens exactly one bank, and everything else is refused: other banks, deleting a whole bank, aliases, clones, transfers between banks, webhooks and bank config changes. The global reads a dashboard needs are scoped to the key's bank: the bank list shows only that bank, a chunk lookup answers only for its chunks, and an export download only for its archives. New top-level bank subresources stay blocked until explicitly allowed. Hindsight 1.4 session routes are supported within the key’s assigned bank, including new subpaths under its `sessions` resource. Session options and session lifecycle follow upstream Hindsight behavior.
 
 Because of that, Hindsight's own control-plane UI can run against the gateway with one person's key and show only that person's bank (Hermify does this with a patched UI that signs each person in with their own key).
 

@@ -19,7 +19,7 @@ BANK_SUBRESOURCES = {
     "operations", "observations", "stats", "tags", "profile", "config", "files",
     "attachments", "consolidate", "consolidation", "consolidation-strategies", "background",
     "knowledge-base", "pages", "health", "audit-logs", "llm-requests", "import", "export",
-    "prompts",
+    "prompts", "sessions",
 }
 READ_ONLY_SUBRESOURCES = {"config"}  # bank tuning stays with the admin (Hindsight UI)
 
