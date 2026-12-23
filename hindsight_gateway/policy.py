@@ -13,7 +13,8 @@ KEYLESS = {"/health", "/health/live", "/health/ready", "/version", "/v1/version"
 # What a key may do inside its own bank: the first path segment after the bank id.
 # Left out on purpose: aliases, clone, transfer, document-transfer (they link or copy to
 # other banks) and webhooks (Hindsight would call out to any URL). New Hindsight
-# endpoints stay blocked until they're added here.
+# top-level bank subresources stay blocked until they're added here. Nested paths
+# of an allowed resource are covered by the same bank boundary.
 BANK_SUBRESOURCES = {
     "memories", "reflect", "documents", "entities", "graph", "mental-models", "directives",
     "operations", "observations", "stats", "tags", "profile", "config", "files",

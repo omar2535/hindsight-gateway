@@ -1,5 +1,6 @@
 """Hindsight session routes share the existing bank-scoped authorization."""
 import unittest
+import json
 from test_proxy import ProxyTest, A, B, KEY_A, KEY_B
 from helpers import FakeHindsight
 
@@ -24,6 +25,36 @@ class SessionRoutesTest(ProxyTest):
             FakeHindsight.seen.clear()
             self.assertEqual(self.call(method, B + path, key=KEY_A), 403)
             self.assertEqual(FakeHindsight.seen, [])
+
+    def test_explicit_session_options_pass_through(self):
+        for options in [
+            {"document": False, "thoughts": False, "drop_saved_turns": False},
+            {"document": True, "thoughts": True, "drop_saved_turns": True},
+            {"document": False, "future_option": {"value": 7}},
+        ]:
+            payload = {"messages": [], "session": options}
+            self.assertForwarded("POST", A + "/sessions/test", body=payload)
+            self.assertEqual(json.loads(FakeHindsight.seen[-1]["body"]), payload)
+            self.assertForwarded("PATCH", A + "/sessions/test", body=options)
+            self.assertEqual(json.loads(FakeHindsight.seen[-1]["body"]), options)
+
+    def test_omitted_options_remain_omitted(self):
+        payload = {"messages": []}
+        self.assertForwarded("POST", A + "/sessions/test", body=payload)
+        self.assertEqual(json.loads(FakeHindsight.seen[-1]["body"]), payload)
+
+    def test_session_delete_does_not_allow_bank_delete(self):
+        self.assertForwarded("DELETE", A + "/sessions/test")
+        self.assertEqual(FakeHindsight.seen[-1]["method"], "DELETE")
+        self.assertRefused("DELETE", A)
+        self.assertRefused("DELETE", B + "/sessions/test")
+
+    def test_future_session_subresources_and_path_safety(self):
+        self.assertForwarded("POST", A + "/sessions/test/future-action",
+                             body={"future": True})
+        self.assertRefused("POST", A + "/future-top-level-resource")
+        self.assertRefused("GET", A + "/sessions/%2e%2e/%2e%2e/hermes-bob/sessions")
+        self.assertRefused("GET", A + "/sessions/test%2fother")
 
     def test_session_requires_key(self):
         self.assertEqual(self.call('GET', A + '/sessions', key=None),401)
